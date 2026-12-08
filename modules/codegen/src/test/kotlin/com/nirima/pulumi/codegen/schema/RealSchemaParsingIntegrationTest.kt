@@ -1,23 +1,19 @@
 package com.nirima.pulumi.codegen.schema
 
+import com.nirima.pulumi.codegen.RealTestSchema
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import java.nio.file.Paths
 
 /**
  * Integration tests that parse real Pulumi schema files.
  */
 class RealSchemaParsingIntegrationTest {
 
-    private fun getSchemaPath(filename: String) = Paths.get("src/test/resources", filename)
-
     @Test
     fun testParseCommandSchema() {
-        val schemaPath = getSchemaPath("command.json")
-
-        val schema = PulumiSchemaParser.parseFile(schemaPath)
+        val schema = RealTestSchema.COMMAND.schema
 
         // Verify basic metadata
         assertEquals("command", schema.name)
@@ -42,9 +38,7 @@ class RealSchemaParsingIntegrationTest {
 
     @Test
     fun testParseCommandSchemaWithReferences() {
-        val schemaPath = getSchemaPath("command.json")
-
-        val schema = PulumiSchemaParser.parseFile(schemaPath)
+        val schema = RealTestSchema.COMMAND.schema
         val resolver = SchemaReferenceResolver(schema)
 
         // Test that we can parse and find references
@@ -63,9 +57,7 @@ class RealSchemaParsingIntegrationTest {
 
     @Test
     fun testValidateCommandSchema() {
-        val schemaPath = getSchemaPath("command.json")
-
-        val schema = PulumiSchemaParser.parseFile(schemaPath)
+        val schema = RealTestSchema.COMMAND.schema
         val resolver = SchemaReferenceResolver(schema)
         val validator = SchemaValidator()
 
@@ -84,9 +76,7 @@ class RealSchemaParsingIntegrationTest {
 
     @Test
     fun testFindCommandSchemaResourceReferences() {
-        val schemaPath = getSchemaPath("command.json")
-
-        val schema = PulumiSchemaParser.parseFile(schemaPath)
+        val schema = RealTestSchema.COMMAND.schema
         val resolver = SchemaReferenceResolver(schema)
 
         // Find all resources
@@ -100,7 +90,6 @@ class RealSchemaParsingIntegrationTest {
         }
     }
 }
-
 
 
 

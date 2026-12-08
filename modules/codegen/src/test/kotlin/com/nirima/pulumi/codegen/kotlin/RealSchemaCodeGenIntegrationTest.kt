@@ -1,6 +1,6 @@
 package com.nirima.pulumi.codegen.kotlin
 
-import com.nirima.pulumi.codegen.schema.PulumiSchemaParser
+import com.nirima.pulumi.codegen.RealTestSchema as Schema
 import java.nio.file.Paths
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -15,13 +15,11 @@ import kotlin.test.assertTrue
  */
 class RealSchemaCodeGenIntegrationTest {
 
-    private fun getSchemaPath(filename: String) = Paths.get("src/test/resources", filename)
-
     // ─── proxmoxve schema ────────────────────────────────────────────────────
 
     @Test
     fun `generate from proxmoxve schema succeeds without errors`() {
-        val schema = PulumiSchemaParser.parseFile(getSchemaPath("proxmoxve.json"))
+        val schema = Schema.PROXMOXVE.schema
         val generator = KotlinDslCodeGenerator(schema)
 
         // Should not throw
@@ -154,7 +152,7 @@ class RealSchemaCodeGenIntegrationTest {
 
     @Test
     fun `generate from command schema succeeds`() {
-        val schema = PulumiSchemaParser.parseFile(getSchemaPath("command.json"))
+        val schema = Schema.COMMAND.schema
         val generator = KotlinDslCodeGenerator(schema)
         val files = generator.generate()
         assertTrue(files.isNotEmpty())
@@ -171,7 +169,7 @@ class RealSchemaCodeGenIntegrationTest {
 
     @Test
     fun `generated file has correct package declaration`() {
-        val schema = PulumiSchemaParser.parseFile(getSchemaPath("command.json"))
+        val schema = Schema.COMMAND.schema
         val files = KotlinDslCodeGenerator(schema).generate()
         val code = files.values.first()
         assertTrue(
@@ -222,12 +220,12 @@ class RealSchemaCodeGenIntegrationTest {
      */
     @Test
     fun generateAndWriteProxmoxveDsl() {
-        val schema = PulumiSchemaParser.parseFile(getSchemaPath("proxmoxve.json"))
+        val schema = Schema.PROXMOXVE.schema
         val files  = KotlinDslCodeGenerator(schema).generate()
         val code   = files.values.first()
 
         // Write to build/ so it's easy to open in the IDE and is gitignored
-        val outPath = java.nio.file.Paths.get("build/generated-dsl/proxmoxve/Dsl.kt")
+        val outPath = Paths.get("build/generated-dsl/proxmoxve/Dsl.kt")
         java.nio.file.Files.createDirectories(outPath.parent)
         java.nio.file.Files.writeString(outPath, code)
 
@@ -259,31 +257,7 @@ class RealSchemaCodeGenIntegrationTest {
 
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
-    enum class Schema(val file: String) {
-        PROXMOXVE("proxmoxve.json"),
-        COMMAND("command.json"),
-        CLOUDFLARE("cloudflare.json");
-
-        fun generate():String {
-            val schema = PulumiSchemaParser.parseFile(getSchemaPath(file))
-
-            return KotlinDslCodeGenerator(schema).generate().values.first()
-        }
-
-        private fun getSchemaPath(filename: String) = Paths.get("src/test/resources", filename)
-
-    }
-
-//    private fun genProxmoxve(): String {
-//        val schema = PulumiSchemaParser.parseFile(getSchemaPath("proxmoxve.json"))
-//        return KotlinDslCodeGenerator(schema).generate().values.first()
-//    }
-//
-//    private fun genCommand(): String {
-//        val schema = PulumiSchemaParser.parseFile(getSchemaPath("command.json"))
-//        return KotlinDslCodeGenerator(schema).generate().values.first()
-//    }
+    private fun Schema.generate(): String = KotlinDslCodeGenerator(schema).generate().values.first()
 }
-
 
 
