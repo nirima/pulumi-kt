@@ -32,14 +32,19 @@ func distribution(executable string) (host, jar string, err error) {
 		return "", "", fmt.Errorf("resolve plugin executable: %w", err)
 	}
 	dir := filepath.Dir(path)
-	host = filepath.Join(dir, "pulumi-language-java")
+	exeExt := ""
+	if runtime.GOOS == "windows" {
+		exeExt = ".exe"
+	}
+	host = filepath.Join(dir, "pulumi-language-java"+exeExt)
 	jar = filepath.Join(dir, "app-all.jar")
 	for _, asset := range []string{host, jar} {
 		info, err := os.Stat(asset)
 		if err != nil {
 			return "", "", fmt.Errorf("locate bundled asset (reinstall the full kts archive): %w", err)
 		}
-		if !info.Mode().IsRegular() || (asset == host && info.Mode()&0111 == 0) {
+		if !info.Mode().IsRegular() ||
+			(runtime.GOOS != "windows" && asset == host && info.Mode()&0111 == 0) {
 			return "", "", fmt.Errorf("invalid bundled asset %q; reinstall the full kts archive", asset)
 		}
 	}
@@ -90,7 +95,7 @@ func run(ctx context.Context, args []string) error {
 	if flags.NArg() != 1 || flags.Arg(0) == "" {
 		return errors.New("expected the Pulumi engine address")
 	}
-	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" && runtime.GOOS != "windows" {
 		return fmt.Errorf("kts distributions do not support %s", runtime.GOOS)
 	}
 	executable, err := os.Executable()

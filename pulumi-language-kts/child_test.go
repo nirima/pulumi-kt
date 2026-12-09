@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -19,20 +20,27 @@ import (
 
 func TestDistributionResolvesInstalledAssets(t *testing.T) {
 	installed, project := t.TempDir(), t.TempDir()
-	plugin := filepath.Join(installed, "pulumi-language-kts")
-	host := filepath.Join(installed, "pulumi-language-java")
+	exeExt := ""
+	if runtime.GOOS == "windows" {
+		exeExt = ".exe"
+	}
+	plugin := filepath.Join(installed, "pulumi-language-kts"+exeExt)
+	host := filepath.Join(installed, "pulumi-language-java"+exeExt)
 	jar := filepath.Join(installed, "app-all.jar")
 	for _, path := range []string{plugin, host, jar} {
 		if err := os.WriteFile(path, nil, 0700); err != nil {
 			t.Fatal(err)
 		}
 	}
-	link := filepath.Join(project, "pulumi-language-kts")
-	if err := os.Symlink(plugin, link); err != nil {
-		t.Fatal(err)
+	executable := plugin
+	if runtime.GOOS != "windows" {
+		executable = filepath.Join(project, "pulumi-language-kts")
+		if err := os.Symlink(plugin, executable); err != nil {
+			t.Fatal(err)
+		}
 	}
 	t.Chdir(project)
-	if h, j, err := distribution("./pulumi-language-kts"); err != nil || h != host || j != jar {
+	if h, j, err := distribution(executable); err != nil || h != host || j != jar {
 		// On macOS TempDir may contain a /var -> /private/var symlink.
 		physical, resolveErr := filepath.EvalSymlinks(installed)
 		if resolveErr != nil || err != nil || h != filepath.Join(physical, filepath.Base(host)) ||
@@ -43,7 +51,7 @@ func TestDistributionResolvesInstalledAssets(t *testing.T) {
 	if err := os.Remove(jar); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := distribution(link); err == nil || !strings.Contains(err.Error(), "app-all.jar") {
+	if _, _, err := distribution(executable); err == nil || !strings.Contains(err.Error(), "app-all.jar") {
 		t.Fatalf("expected missing jar diagnostic, got %v", err)
 	}
 }

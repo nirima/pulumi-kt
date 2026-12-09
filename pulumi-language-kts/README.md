@@ -7,16 +7,21 @@ option, using an absolute path next to the installed executable. If
 
 ## Build and install
 
-Archives target macOS and Linux (`amd64` and `arm64`). Each one contains both
-language hosts and the Kotlin runner, but **not a JVM**. Put a `java` executable
-on `PATH` that can run your `app-all.jar` (use the Java version required by the
-runner). No separate Pulumi Java plugin install is needed.
+Archives target macOS, Linux, and Windows (`amd64` and `arm64`). Each one
+contains both language hosts and the Kotlin runner, but **not a JVM**. Put a
+`java` executable on `PATH` that can run your `app-all.jar` (use the Java
+version required by the runner). No separate Pulumi Java plugin install is
+needed.
 
 This checkout does not contain the runner or its Gradle project. Obtain the
-existing executable fat JAR at `modules/app/build/libs/app-all.jar`, or set
-`KTS_RUNTIME_JAR` to its absolute path. Packaging also needs Go 1.27, Bash, curl,
-tar, and `sha256sum` or `shasum`. The packager downloads and verifies the pinned
-Java host archive from GitHub.
+executable fat JAR at `modules/app/build/libs/app-all.jar`, or set
+`KTS_RUNTIME_JAR` to its absolute path. Packaging also needs Go 1.27, Bash,
+curl, tar, and `sha256sum` or `shasum`. The packager downloads and verifies the
+pinned Java host archive from GitHub.
+
+The GitHub Actions workflow builds all six archives after building the JAR. It
+uploads them as workflow artifacts on every run and attaches them to a GitHub
+Release when a `vMAJOR.MINOR.PATCH` tag is pushed.
 
 From the repository root, build and install for your current machine:
 
