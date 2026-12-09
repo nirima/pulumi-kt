@@ -103,5 +103,10 @@ jobs:
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz --clobber
           else
-            gh release create "$GITHUB_REF_NAME" dist/*.tar.gz --generate-notes
+            release_args=(--generate-notes --verify-tag)
+            version_without_build="${GITHUB_REF_NAME%%+*}"
+            if [[ "$version_without_build" == *-* ]]; then
+              release_args+=(--prerelease)
+            fi
+            gh release create "$GITHUB_REF_NAME" dist/*.tar.gz "${release_args[@]}"
           fi

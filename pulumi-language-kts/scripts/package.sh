@@ -2,11 +2,16 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-if [[ $# != 3 || ! $1 =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "Usage: bash scripts/package.sh vVERSION {darwin|linux|windows} {amd64|arm64}" >&2
+if [[ $# != 3 ]]; then
+    echo "Usage: bash scripts/package.sh vMAJOR.MINOR.PATCH[-PRERELEASE][+BUILD] {darwin|linux|windows} {amd64|arm64}" >&2
     exit 2
 fi
 version=$1
+semver='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?(\+[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+if [[ ! $version =~ $semver ]]; then
+    echo "Invalid version '$version': expected vMAJOR.MINOR.PATCH, optionally followed by -PRERELEASE and +BUILD (e.g. v0.0.1-alpha)." >&2
+    exit 2
+fi
 platform=$2-$3
 java_version=v1.40.6
 case "$platform" in

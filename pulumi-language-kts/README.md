@@ -21,7 +21,9 @@ pinned Java host archive from GitHub.
 
 The GitHub Actions workflow builds all six archives after building the JAR. It
 uploads them as workflow artifacts on every run and attaches them to a GitHub
-Release when a `vMAJOR.MINOR.PATCH` tag is pushed.
+Release when a semantic-version tag such as `v0.1.0` or `v0.1.0-alpha.1` is
+pushed. Prerelease tags create GitHub prereleases. Tags such as `v0.1.0a` are
+not valid semantic versions and are rejected.
 
 From the repository root, build and install for your current machine:
 
