@@ -67,8 +67,8 @@ jobs:
         env:
           KTS_RUNTIME_JAR: ${{ github.workspace }}/pulumi-language-kts/runtime/app-all.jar
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            version="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="v${GITHUB_REF_NAME#v}"
           else
             version="v0.0.${GITHUB_RUN_NUMBER}"
           fi
@@ -82,7 +82,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: github.ref_type == 'tag'
     needs: package
     runs-on: ubuntu-latest
     permissions:
